@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>橙子文件 官方商店</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-overflow-scrolling: touch;
+        }
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            padding: 20px;
+            position: relative;
+        }
+        /* 弹窗打开时禁止页面滚动 */
+        body.modal-open {
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+        }
+        /* 全新炫酷加载动画 */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+        .loading-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 30px;
+        }
+        .loading-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+        .loading-ring:nth-child(1) {
+            border-top-color: #ff6b35;
+            animation-delay: 0s;
+        }
+        .loading-ring:nth-child(2) {
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            border-right-color: #07c160;
+            animation-delay: 0.3s;
+            animation-direction: reverse;
+        }
+        .loading-ring:nth-child(3) {
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            border-bottom-color: #12b7f5;
+            animation-delay: 0.6s;
+        }
+        .loading-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        .loading-text {
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .main-container {
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .title {
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #212529;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        .channel-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            margin: 15px 0;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .channel-btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        /* 渐变按钮 */
+        .ai-service {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .package {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .buy-notice {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+        }
+        .buy-guide {
+            background: linear-gradient(135deg, #fd7e14 0%, #ffc107 100%);
+        }
+        .qq-service {
+            background: linear-gradient(135deg, #12b7f5 0%, #0099ff 100%);
+        }
+        .qq-group {
+            background: linear-gradient(135deg, #0099ff 0%, #007bff 100%);
+        }
+        .wechat {
+            background: linear-gradient(135deg, #07c160 0%, #2ecc71 100%);
+        }
+        .wechat-phone {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        }
+        .feedback {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            font-weight: bold;
+            font-size: 19px;
+            padding: 20px;
+            box-shadow: 0 6px 20px rgba(220,53,69,0.3);
+        }
+        .tip {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.8;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 10px;
+            border: 1px solid #ffeeba;
+        }
+        /* 通用弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .modal-content {
+            background-color: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 420px;
+            max-height: 85vh;
+            padding: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: auto;
+        }
+        .modal-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #333;
+            position: sticky;
+            top: -30px;
+            background-color: white;
+            padding-top: 10px;
+            padding-bottom: 15px;
+            z-index: 10;
+        }
+        .modal-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 25px;
+            white-space: pre-line;
+        }
+        /* 公告弹窗专属 */
+        .announcement-modal .modal-content {
+            border-top: 6px solid #dc3545;
+        }
+        .announcement-text {
+            background-color: #f8d7da;
+            padding: 20px;
+            border-radius: 10px;
+            color: #721c24;
+            line-height: 1.8;
+        }
+        /* 套餐样式 */
+        .package-item {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #f5576c;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .package-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #f5576c;
+            margin-bottom: 10px;
+        }
+        .package-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #dc3545;
+            margin-bottom: 15px;
+        }
+        .package-desc {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #666;
+        }
+        /* AI客服样式 */
+        .ai-chat-container {
+            height: 280px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            -webkit-overflow-scrolling: touch;
+        }
+        .ai-message {
+            background-color: #e9ecef;
+            padding: 12px 15px;
+            border-radius: 12px 12px 12px 0;
+            margin-bottom: 15px;
+            max-width: 85%;
+            float: left;
+            clear: both;
+            line-height: 1.6;
+        }
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 12px 12px 0 12px;
+            margin-bottom: 15px;
+            max-width: 85%;
+            float: right;
+            clear: both;
+            line-height: 1.6;
+        }
+        .ai-quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .ai-quick-btn {
+            background-color: #e9ecef;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .ai-quick-btn:active {
+            background-color: #dee2e6;
+        }
+        .ai-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        .ai-input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .ai-send-btn {
+            padding: 14px 22px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        /* 权威反馈表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .form-select {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+        }
+        .form-textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            min-height: 180px;
+            resize: none;
+        }
+        .form-hint {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+        }
+        .official-promise {
+            background-color: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        .promise-text {
+            color: #155724;
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            position: sticky;
+            bottom: -30px;
+            background-color: white;
+            padding-top: 15px;
+            padding-bottom: 10px;
+            z-index: 10;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .modal-btn:active {
+            transform: scale(0.97);
+        }
+        .btn-cancel {
+            background-color: #e9ecef;
+            color: #333;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+        }
+        .btn-feedback {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 全新炫酷加载动画 -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-container">
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-ring"></div>
+            <div class="loading-logo">🍊</div>
+        </div>
+        <div class="loading-text">橙子文件 正在启动中...</div>
+    </div>
+
+    <div class="main-container">
+        <h1 class="title">🍊 橙子文件 官方商店</h1>
+        <p class="subtitle">全新思路文件 · 全场最低价 · 官方售后保障</p>
+        
+        <!-- 购买区 -->
+        <button onclick="showAIChat()" class="channel-btn ai-service">🤖 智能AI客服</button>
+        <button onclick="showPackage()" class="channel-btn package">🎁 套餐服务介绍</button>
+        <button onclick="showBuyNotice()" class="channel-btn buy-notice">📱 扫码购买（临时维护）</button>
+        <button onclick="showBuyGuide()" class="channel-btn buy-guide">📋 购买方式说明</button>
+        
+        <!-- 客服区 -->
+        <a href="mqqwpa://im/chat?chat_type=wpa&uin=2643413267&version=1" class="channel-btn qq-service">💬 QQ客服咨询</a>
+        <a href="mqqopensdkapi://bizAgent/qm/qr?url=http%3A%2F%2Fqm.qq.com%2Fcgi-bin%2Fqm%2Fqr%3Ffrom%3Dapp%26p%3Dandroid%26k%3D1Tnd4BJD7q" class="channel-btn qq-group">👥 官方交流群①</a>
+        <a href="mqqopensdkapi://bizAgent/qm/qr?url=http%3A%2F%2Fqm.qq.com%2Fcgi-bin%2Fqm%2Fqr%3Ffrom%3Dapp%26p%3Dandroid%26k%3D29t_ww_ZWcO6" class="channel-btn qq-group">👥 官方交流群②</a>
+        <a href="javascript:copyWechat()" class="channel-btn wechat">💚 微信客服（复制账号）</a>
+        <button onclick="copyWechatPhone()" class="channel-btn wechat-phone">📞 微信客服（复制手机号）</button>
+        
+        <!-- 反馈区 -->
+        <button onclick="showFeedback()" class="channel-btn feedback">📧 官方问题反馈</button>
+        
+        <p class="tip">⚠️ 温馨提示：认准以上官方渠道<br>拒绝私下转账，谨防假冒诈骗<br>所有交易均有官方记录保障</p>
+    </div>
+
+    <!-- 强制公告弹窗 -->
+    <div id="announcementModal" class="modal announcement-modal">
+        <div class="modal-content">
+            <h3 class="modal-title">⚠️ 重要官方公告</h3>
+            <div class="announcement-text">
+🚨 请务必认准【橙子文件】官方商店！
+
+目前市面上出现了大量模仿我们的假冒APP和账号，他们盗用我们的图片和文案，出售劣质文件，且没有任何售后保障。
+
+✅ 唯一官方渠道：本APP内的所有联系方式
+❌ 任何主动私信你的都是骗子
+❌ 任何要求私下转账的都是骗子
+
+📞 联系方式说明：
+如果微信添加失败或长时间没有回复
+请优先添加QQ客服咨询，我们会第一时间回复您！
+
+💡 如有任何问题或建议，可点击下方反馈按钮告诉我们
+            </div>
+            <div class="modal-buttons">
+                <button onclick="goToFeedback()" class="modal-btn btn-feedback">问题反馈</button>
+                <button onclick="closeModal('announcementModal')" class="modal-btn btn-submit">我已了解，进入商店</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI客服弹窗（全面升级） -->
+    <div id="aiChatModal" class="modal">
+        <div class="modal-content" style="max-width: 480px;">
+            <h3 class="modal-title">🤖 橙子智能AI客服</h3>
+            <div id="aiChatContainer" class="ai-chat-container">
+                <div class="ai-message">您好！我是橙子智能AI客服，有什么可以帮您的吗？您可以点击下方常见问题，或者直接输入您的问题。</div>
+            </div>
+            <div class="ai-quick-questions">
+                <button class="ai-quick-btn" onclick="sendQuickQuestion('怎么购买文件？')">怎么购买文件？</button>
+                <button class="ai-quick-btn" onclick="sendQuickQuestion('有哪些套餐？')">有哪些套餐？</button>
+                <button class="ai-quick-btn" onclick="sendQuickQuestion('售后政策是什么？')">售后政策是什么？</button>
+                <button class="ai-quick-btn" onclick="sendQuickQuestion('转人工客服')">转人工客服</button>
+            </div>
+            <div class="ai-input-area">
+                <input type="text" id="aiInput" class="ai-input" placeholder="请输入您的问题...">
+                <button onclick="sendUserMessage()" class="ai-send-btn">发送</button>
+            </div>
+            <div class="modal-buttons" style="margin-top:20px;">
+                <button onclick="goToFeedback()" class="modal-btn btn-feedback">问题反馈</button>
+                <button onclick="closeModal('aiChatModal')" class="modal-btn btn-cancel">关闭</button>
+                <button onclick="goQQService()" class="modal-btn btn-submit">转人工客服</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 套餐服务弹窗 -->
+    <div id="packageModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">套餐服务介绍</h3>
+            
+            <div class="package-item">
+                <div class="package-name">基础保障套餐</div>
+                <div class="package-price">¥14.59</div>
+                <div class="package-desc">
+                    ✅ 购买单个文件
+                    ✅ 使用途中出现和谐或没效果，全部免费更改
+                </div>
+            </div>
+            
+            <div class="package-item">
+                <div class="package-name">包赛季畅玩套餐</div>
+                <div class="package-price">¥19.9</div>
+                <div class="package-desc">
+                    ✅ 整个赛季我所出的所有文件随便玩
+                    ✅ 享受基础套餐全部售后保障
+                    ✅ 优先获取最新文件
+                </div>
+            </div>
+            
+            <div class="modal-text" style="margin-top:20px; font-size:14px; background-color:#fff3cd; padding:15px; border-radius:10px;">
+📌 非套餐用户售后说明：
+下单当时没有效果可以免费补发
+使用时有效果但过几周后失效
+需要按原价格重新购买
+
+💡 对套餐有任何疑问，可点击下方反馈按钮咨询
+            </div>
+            
+            <div class="modal-buttons">
+                <button onclick="goToFeedback()" class="modal-btn btn-feedback">问题反馈</button>
+                <button onclick="closeModal('packageModal')" class="modal-btn btn-submit">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 扫码购买维护提示弹窗 -->
+    <div id="buyNoticeModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">扫码购买临时维护</h3>
+            <div class="modal-text">
+因系统维护，扫码购买功能暂时无法使用。
+
+请您通过以下方式购买：
+1. 点击下方"QQ客服"添加好友咨询
+2. 或点击"问题反馈"留下您的联系方式
+我们会在第一时间与您联系，感谢您的理解！
+            </div>
+            <div class="modal-buttons">
+                <button onclick="goToFeedback()" class="modal-btn btn-feedback">问题反馈</button>
+                <button onclick="closeModal('buyNoticeModal')" class="modal-btn btn-cancel">关闭</button>
+                <button onclick="goQQService()" class="modal-btn btn-submit">联系QQ客服</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 购买方式说明弹窗 -->
+    <div id="buyModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">购买方式说明</h3>
+            <div class="modal-text">
+1. 添加QQ客服或微信客服咨询
+2. 告知客服您需要购买的文件类型、功能或价格范围
+3. 客服会给您发送专属收款码
+4. 扫码支付对应金额后，截图保存支付凭证
+5. ⚠️ 【重要】务必在支付备注中填写您的联系方式（QQ号或微信号）
+6. 客服确认收款后，会立即将文件发送给您
+
+⚠️ 特别提醒：不填写联系方式将无法联系到您，导致无法发货
+
+💡 购买过程中遇到任何问题，可点击下方反馈按钮
+            </div>
+            <div class="modal-buttons">
+                <button onclick="goToFeedback()" class="modal-btn btn-feedback">问题反馈</button>
+                <button onclick="closeModal('buyModal')" class="modal-btn btn-submit">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 权威版问题反馈弹窗 -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content" style="max-width: 480px;">
+            <h3 class="modal-title">📧 官方问题反馈中心</h3>
+            
+            <div class="official-promise">
+                <div class="promise-text">
+✅ 官方承诺：所有反馈24小时内100%回复解决
+✅ 专业技术团队一对一处理
+✅ 紧急问题优先响应
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">问题类型 *</label>
+                <select id="problemType" class="form-select">
+                    <option value="">请选择问题类型</option>
+                    <option value="购买问题">购买问题（付款后未收到文件、价格疑问等）</option>
+                    <option value="文件问题">文件问题（无法使用、和谐失效、功能异常等）</option>
+                    <option value="售后问题">售后问题（补发、更新、退款等）</option>
+                    <option value="APP问题">APP问题（闪退、卡顿、功能异常等）</option>
+                    <option value="功能建议">功能建议（希望增加什么功能）</option>
+                    <option value="投诉举报">投诉举报（假冒账号、诈骗等）</option>
+                    <option value="其他问题">其他问题</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">您的联系方式 *</label>
+                <input type="text" id="contactInput" class="form-input" placeholder="QQ号/微信号/手机号，方便我们联系您">
+                <div class="form-hint">必填！不填写联系方式我们无法回复您的问题</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">订单信息（选填）</label>
+                <input type="text" id="orderInput" class="form-input" placeholder="购买时间、购买的套餐/文件名称、订单号">
+            </div>
+            <div class="form-group">
+                <label class="form-label">您的手机信息（选填）</label>
+                <input type="text" id="phoneInfo" class="form-input" placeholder="手机型号、安卓系统版本、iApp版本">
+                <div class="form-hint">有助于我们快速排查APP和文件问题</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">是否已联系过客服？</label>
+                <select id="contactedService" class="form-select">
+                    <option value="否，第一次反馈">否，第一次反馈</option>
+                    <option value="是，已联系QQ客服">是，已联系QQ客服</option>
+                    <option value="是，已联系微信客服">是，已联系微信客服</option>
+                    <option value="是，但未得到回复">是，但未得到回复</option>
+                    <option value="是，但问题未解决">是，但问题未解决</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">紧急程度</label>
+                <select id="urgency" class="form-select">
+                    <option value="一般">一般（24小时内回复）</option>
+                    <option value="紧急">紧急（12小时内回复）</option>
+                    <option value="特急">特急（4小时内回复）</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">详细问题描述 *</label>
+                <textarea id="contentInput" class="form-textarea" placeholder="请尽可能详细地描述您遇到的问题：
+1. 问题发生的具体时间
+2. 您进行了哪些操作步骤
+3. 出现了什么错误提示或现象
+4. 您期望得到什么样的解决结果
+5. 如有截图或录屏，可在邮件中添加附件"></textarea>
+                <div class="form-hint">越详细的描述越有助于我们快速定位和解决问题</div>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="closeModal('feedbackModal')" class="modal-btn btn-cancel">取消</button>
+                <button onclick="submitFeedback()" class="modal-btn btn-submit">提交官方反馈</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 配置信息
+        var YOUR_EMAIL = "2643413267@qq.com";
+        var WECHAT_ID = "syr12345678k";
+        var WECHAT_PHONE = "19574385744";
+        var QQ_SERVICE = "2643413267";
+
+        // 全面升级的AI客服知识库
+        var aiKnowledge = {
+            "怎么购买文件": "购买文件非常简单！您只需要添加QQ客服或微信客服，告知您需要的文件类型，客服会给您发送收款码，支付后截图发给客服，客服确认后立即发送文件。",
+            "有哪些套餐": "我们有两种超值套餐：1. 基础保障套餐¥14.59：单个文件+和谐免费更改；2. 包赛季畅玩套餐¥19.9：整个赛季所有文件+全部售后+优先更新。强烈推荐包赛季套餐，性价比最高！",
+            "售后政策是什么": "套餐用户：使用途中出现和谐或没效果，全部免费更改。非套餐用户：下单当时没有效果可以免费补发，使用后过几周失效需要按原价重新购买。",
+            "怎么联系人工客服": "人工客服上班时间是每天9:00-22:00。目前人工客服较忙，需要排队，人工上线后会第一时间主动联系您。推荐您直接添加QQ客服2643413267或微信客服syr12345678k，回复更快哦！",
+            "转人工": "人工客服上班时间是每天9:00-22:00。目前人工客服较忙，需要排队，人工上线后会第一时间主动联系您。推荐您直接添加QQ客服2643413267或微信客服syr12345678k，回复更快哦！",
+            "人工客服": "人工客服上班时间是每天9:00-22:00。目前人工客服较忙，需要排队，人工上线后会第一时间主动联系您。推荐您直接添加QQ客服2643413267或微信客服syr12345678k，回复更快哦！",
+            "价格": "单个文件基础保障套餐¥14.59，包赛季畅玩套餐¥19.9，全场最低价，物超所值！",
+            "文件": "我们提供各种游戏文件和配置文件，都是全新思路，稳定好用，有完善的售后保障。",
+            "骗子": "请务必认准本APP内的官方联系方式！任何主动私信你的都是骗子，任何要求私下转账的都是骗子。如发现假冒账号，请点击反馈按钮举报，我们会严肃处理。",
+            "微信加不了": "如果微信添加失败或长时间没有回复，请优先添加QQ客服2643413267，我们会第一时间回复您。",
+            "扫码购买": "扫码购买功能目前正在维护中，请添加QQ客服或微信客服进行购买，给您带来不便敬请谅解。",
+            "退款": "我们支持无理由退款，只要文件未使用且在购买后24小时内，都可以申请全额退款。请联系客服办理。",
+            "更新": "所有套餐用户都可以免费获得文件更新，包赛季用户可以获得整个赛季的所有更新。",
+            "使用教程": "文件使用方法非常简单，购买后客服会发送详细的使用教程，如有任何问题可以随时联系客服。"
+        };
+
+        // 页面加载完成后显示加载动画，然后显示公告
+        window.onload = function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                    // 显示强制公告
+                    showModal('announcementModal');
+                }, 800);
+            }, 2500); // 加载动画显示2.5秒
+        }
+
+        // 打开弹窗
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.body.classList.add('modal-open');
+            document.body.scrollTop = 0;
+            document.documentElement.scrollTop = 0;
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.classList.remove('modal-open');
+        }
+
+        // 复制微信号
+        function copyWechat() {
+            navigator.clipboard.writeText(WECHAT_ID).then(function() {
+                alert("微信号已复制！\n前往微信粘贴添加即可");
+            }).catch(function() {
+                var input = document.createElement('input');
+                input.value = WECHAT_ID;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                alert("微信号已复制！\n前往微信粘贴添加即可");
+            });
+        }
+
+        // 复制微信手机号
+        function copyWechatPhone() {
+            navigator.clipboard.writeText(WECHAT_PHONE).then(function() {
+                alert("微信手机号已复制！\n前往微信搜索手机号添加即可");
+            }).catch(function() {
+                var input = document.createElement('input');
+                input.value = WECHAT_PHONE;
+                document.body.appendChild(input);
+                input.select();
+                document.execCommand('copy');
+                document.body.removeChild(input);
+                alert("微信手机号已复制！\n前往微信搜索手机号添加即可");
+            });
+        }
+
+        // 跳转到QQ客服
+        function goQQService() {
+            window.location.href = "mqqwpa://im/chat?chat_type=wpa&uin=" + QQ_SERVICE + "&version=1";
+        }
+
+        // 跳转到反馈页面
+        function goToFeedback() {
+            var modals = document.querySelectorAll('.modal');
+            modals.forEach(function(modal) {
+                modal.style.display = 'none';
+            });
+            document.body.classList.remove('modal-open');
+            setTimeout(function() {
+                showFeedback();
+            }, 300);
+        }
+
+        // 显示AI客服
+        function showAIChat() {
+            showModal('aiChatModal');
+            document.getElementById('aiChatContainer').innerHTML = '<div class="ai-message">您好！我是橙子智能AI客服，有什么可以帮您的吗？您可以点击下方常见问题，或者直接输入您的问题。</div>';
+        }
+
+        // 发送快捷问题
+        function sendQuickQuestion(question) {
+            addUserMessage(question);
+            setTimeout(function() {
+                addAIMessage(getAIAnswer(question));
+            }, 600);
+        }
+
+        // 发送用户消息
+        function sendUserMessage() {
+            var input = document.getElementById('aiInput');
+            var message = input.value.trim();
+            if (!message) return;
+            
+            addUserMessage(message);
+            input.value = '';
+            
+            setTimeout(function() {
+                addAIMessage(getAIAnswer(message));
+            }, 600);
+        }
+
+        // 添加用户消息到聊天框
+        function addUserMessage(message) {
+            var container = document.getElementById('aiChatContainer');
+            var div = document.createElement('div');
+            div.className = 'user-message';
+            div.textContent = message;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 添加AI消息到聊天框
+        function addAIMessage(message) {
+            var container = document.getElementById('aiChatContainer');
+            var div = document.createElement('div');
+            div.className = 'ai-message';
+            div.textContent = message;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 获取AI回答
+        function getAIAnswer(question) {
+            // 关键词匹配
+            for (var key in aiKnowledge) {
+                if (question.toLowerCase().indexOf(key.toLowerCase()) !== -1) {
+                    return aiKnowledge[key];
+                }
+            }
+            // 默认回答
+            return "抱歉，我没有理解您的问题。您可以尝试询问：怎么购买文件、有哪些套餐、售后政策是什么，或者点击\"转人工客服\"联系我们的人工客服。";
+        }
+
+        // 显示套餐服务
+        function showPackage() {
+            showModal('packageModal');
+        }
+
+        // 显示扫码购买维护提示
+        function showBuyNotice() {
+            showModal('buyNoticeModal');
+        }
+
+        // 显示购买方式说明
+        function showBuyGuide() {
+            showModal('buyModal');
+        }
+
+        // 显示反馈表单
+        function showFeedback() {
+            showModal('feedbackModal');
+            document.getElementById('problemType').value = '';
+            document.getElementById('contactInput').value = '';
+            document.getElementById('orderInput').value = '';
+            document.getElementById('phoneInfo').value = '';
+            document.getElementById('contactedService').value = '否，第一次反馈';
+            document.getElementById('urgency').value = '一般';
+            document.getElementById('contentInput').value = '';
+        }
+
+        // 提交反馈
+        function submitFeedback() {
+            var problemType = document.getElementById('problemType').value.trim();
+            var contact = document.getElementById('contactInput').value.trim();
+            var orderInfo = document.getElementById('orderInput').value.trim();
+            var phoneInfo = document.getElementById('phoneInfo').value.trim();
+            var contactedService = document.getElementById('contactedService').value.trim();
+            var urgency = document.getElementById('urgency').value.trim();
+            var content = document.getElementById('contentInput').value.trim();
+
+            if (!problemType) {
+                alert("请选择问题类型！");
+                return;
+            }
+            if (!contact) {
+                alert("请填写您的联系方式！这是我们回复您的唯一途径");
+                return;
+            }
+            if (!content) {
+                alert("请详细描述您遇到的问题或建议！");
+                return;
+            }
+
+            // 构建完整的反馈内容
+            var subject = encodeURIComponent("橙子文件APP官方反馈 - " + problemType + " [" + urgency + "]");
+            var body = encodeURIComponent(
+                "【问题类型】：" + problemType + "\n" +
+                "【紧急程度】：" + urgency + "\n" +
+                "【联系方式】：" + contact + "\n" +
+                (orderInfo ? "【订单信息】：" + orderInfo + "\n" : "") +
+                (phoneInfo ? "【手机信息】：" + phoneInfo + "\n" : "") +
+                "【是否联系过客服】：" + contactedService + "\n" +
+                "【反馈时间】：" + new Date().toLocaleString() + "\n\n" +
+                "【详细描述】：\n" + content + "\n\n" +
+                "---\n" +
+                "官方承诺：我们会在" + (urgency === "特急" ? "4小时" : urgency === "紧急" ? "12小时" : "24小时") + "内回复您\n" +
+                "如有截图，请添加到邮件附件中"
+            );
+
+            // 打开手机邮件APP
+            window.location.href = "mailto:" + YOUR_EMAIL + "?subject=" + subject + "&body=" + body;
+            
+            setTimeout(function() {
+                closeModal('feedbackModal');
+                alert("官方反馈已提交成功！\n我们会在" + (urgency === "特急" ? "4小时" : urgency === "紧急" ? "12小时" : "24小时") + "内通过您留下的联系方式回复您\n感谢您的反馈！");
+            }, 500);
+        }
+
+        // 点击弹窗外部关闭（公告弹窗除外）
+        window.onclick = function(event) {
+            if (event.target.className === 'modal' && event.target.id !== 'announcementModal') {
+                closeModal(event.target.id);
+            }
+        }
+
+        // 回车键发送AI消息
+        document.getElementById('aiInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendUserMessage();
+            }
+        });
+    </script>
+</body>
+</html>
